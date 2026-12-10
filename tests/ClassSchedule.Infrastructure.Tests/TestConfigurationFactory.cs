@@ -15,7 +15,7 @@ internal static class TestConfigurationFactory
     public static IConfiguration Create(params IEnumerable<(string Key, string? Value)> values)
     {
         return new ConfigurationBuilder()
-            .AddInMemoryCollection(values.ToDictionary(v => v.Key, v => v.Value))
+            .AddInMemoryCollection(values.ToDictionary(static v => v.Key, static v => v.Value))
             .Build();
     }
 }

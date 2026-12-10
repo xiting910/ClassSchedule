@@ -68,9 +68,9 @@ public sealed class ShellViewModelTests
     [Fact]
     public async Task TryGoBack_三种返回源同时存在_按优先级逐个消费直到返回false()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped<FakePageViewModel>());
+            using var provider = CreateProvider(static services => services.AddScoped<FakePageViewModel>());
             var shell = provider.GetRequiredService<ShellViewModel>();
 
             await shell.NavigationStack.PushAsync<FakePageViewModel>();
@@ -78,7 +78,7 @@ public sealed class ShellViewModelTests
             await shell.NavigationStack.PushAsync<FakePageViewModel>();
             var second = Assert.IsType<FakePageViewModel>(shell.NavigationStack.CurrentPage);
             shell.OverlayHost.Open(new ConfirmViewModel(
-                "删除片段", "删除后无法恢复", "删除", () => { }, shell.OverlayHost.Close
+                "删除片段", "删除后无法恢复", "删除", static () => { }, shell.OverlayHost.Close
             ));
             shell.SelectedTabIndex = 2;
 

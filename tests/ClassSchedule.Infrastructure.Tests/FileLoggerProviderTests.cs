@@ -151,7 +151,7 @@ public sealed partial class FileLoggerProviderTests
 
         var remaining = FileSystem.Logs
             .EnumerateFiles($"*{FileSystem.LogFileSuffix}")
-            .Select(file => file.Name)
+            .Select(static file => file.Name)
             .ToArray();
 
         Assert.Equal(2, remaining.Length);

@@ -24,7 +24,7 @@ file static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        AppDomain.CurrentDomain.UnhandledException += static (_, e) =>
         {
             var ex = e.ExceptionObject as Exception ?? new UnknownException(e.ExceptionObject.ToString());
             UnhandledExceptionHelper.HandleException(e.IsTerminating, ex);

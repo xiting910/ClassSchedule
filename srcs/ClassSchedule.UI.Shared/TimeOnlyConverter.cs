@@ -11,7 +11,7 @@ public sealed class TimeOnlyConverter : FuncValueConverter<TimeOnly?, TimeSpan?>
     /// <summary>
     /// 构造函数, 装配两个方向的换算
     /// </summary>
-    public TimeOnlyConverter() : base(time => time?.ToTimeSpan(), ToTimeOnly) { }
+    public TimeOnlyConverter() : base(static time => time?.ToTimeSpan(), ToTimeOnly) { }
 
     /// <summary>
     /// 把控件给出的时长换算回时刻

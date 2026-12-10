@@ -53,7 +53,7 @@ public sealed partial class NavigationStack(
     /// <typeparam name="TPageViewModel">页面视图模型类型</typeparam>
     public Task PushAsync<TPageViewModel>() where TPageViewModel : IPageViewModel
     {
-        return PushCoreAsync<TPageViewModel>(vm => vm.LoadAsync());
+        return PushCoreAsync<TPageViewModel>(static vm => vm.LoadAsync());
     }
 
     /// <summary>

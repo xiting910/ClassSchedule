@@ -12,9 +12,9 @@ internal sealed class TimetableConfiguration : IEntityTypeConfiguration<Timetabl
     /// <inheritdoc/>
     public void Configure(EntityTypeBuilder<Timetable> builder)
     {
-        _ = builder.HasKey(t => t.Id);
-        _ = builder.Property(t => t.Id).ValueGeneratedNever();
-        _ = builder.OwnsMany(t => t.PeriodDefinitions, PeriodDefinitionConfiguration.Configure);
-        _ = builder.OwnsMany(t => t.Courses, CourseConfiguration.Configure);
+        _ = builder.HasKey(static t => t.Id);
+        _ = builder.Property(static t => t.Id).ValueGeneratedNever();
+        _ = builder.OwnsMany(static t => t.PeriodDefinitions, PeriodDefinitionConfiguration.Configure);
+        _ = builder.OwnsMany(static t => t.Courses, CourseConfiguration.Configure);
     }
 }

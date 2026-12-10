@@ -66,13 +66,13 @@ public sealed class TimetableListViewModelTests
     private static Mock<ITimetableRepository> CreateRepository()
     {
         var repository = new Mock<ITimetableRepository>();
-        _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+        _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
-        _ = repository.Setup(x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        _ = repository.Setup(static x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Failure(ErrorCode.TimetableNotFound, FailureMessage));
-        _ = repository.Setup(x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        _ = repository.Setup(static x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Success());
-        _ = repository.Setup(x => x.SaveAsync(It.IsAny<CancellationToken>()))
+        _ = repository.Setup(static x => x.SaveAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
         return repository;
     }
@@ -83,12 +83,12 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task LoadAsync_有课表_按顺序生成列表行()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             var first = new TimetableSummary(Guid.NewGuid(), "甲课表", SampleMonday, 18);
             var second = new TimetableSummary(Guid.NewGuid(), "乙课表", SampleMonday, 18);
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([first, second]);
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -112,7 +112,7 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task LoadAsync_无课表_显示空态()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             using var provider = CreateProvider(repository.Object);
@@ -134,12 +134,12 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task LoadAsync_当前课表命中_只标记该行()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var current = new TimetableSummary(Guid.NewGuid(), "甲课表", SampleMonday, 18);
             var other = new TimetableSummary(Guid.NewGuid(), "乙课表", SampleMonday, 18);
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([current, other]);
             using var provider = CreateProvider(repository.Object);
             var uiOptions = provider.GetRequiredService<UIOptions>();
@@ -162,10 +162,10 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task RefreshAsync_仓储结果变化_重建列表()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -173,7 +173,7 @@ public sealed class TimetableListViewModelTests
             var viewModel = Assert.IsType<TimetableListViewModel>(shell.NavigationStack.CurrentPage);
             _ = Assert.Single(viewModel.Items);
 
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([
                     new(Guid.NewGuid(), "甲课表", SampleMonday, 18),
                     new(Guid.NewGuid(), "乙课表", SampleMonday, 18)
@@ -193,10 +193,10 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task Select_选中一行_写入当前课表并关闭本页()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
             using var provider = CreateProvider(repository.Object);
             var uiOptions = provider.GetRequiredService<UIOptions>();
@@ -219,10 +219,10 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task CommitRenameAsync_名称为空白_弹出提示且不重命名()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -236,7 +236,7 @@ public sealed class TimetableListViewModelTests
 
             Assert.Equal("甲课表", item.Name);
             Assert.True(item.IsRenaming);
-            repository.Verify(x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
 
             shell.Toast.Items.Clear();
             return 0;
@@ -249,10 +249,10 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task CommitRenameAsync_名称未变化_直接退出重命名态()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -265,7 +265,7 @@ public sealed class TimetableListViewModelTests
             await viewModel.CommitRenameAsync(item);
 
             Assert.False(item.IsRenaming);
-            repository.Verify(x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
 
             return 0;
         }, TestContext.Current.CancellationToken);
@@ -314,10 +314,10 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task CommitRenameAsync_仓储取回失败_弹出提示且保持重命名态()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -344,12 +344,12 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task CommitRenameAsync_仓储抛异常_弹出提示且保持原名称()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
-            _ = repository.Setup(x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new InvalidOperationException(ExceptionMessage));
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -376,10 +376,10 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task RequestDelete_请求删除_弹出二次确认且未确认时不删除()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -391,7 +391,7 @@ public sealed class TimetableListViewModelTests
             var confirm = Assert.IsType<ConfirmViewModel>(shell.OverlayHost.Current);
             Assert.True(shell.OverlayHost.HasOverlay);
             Assert.Equal("删除课表", confirm.Title);
-            repository.Verify(x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
 
             return 0;
         }, TestContext.Current.CancellationToken);
@@ -403,7 +403,7 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task GoBackCommand_执行_关闭本页()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             using var provider = CreateProvider(repository.Object);
@@ -426,14 +426,14 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task OpenCreateTimetableCommand_新建课表后返回_列表页刷新并出现新课表()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
-            _ = repository.Setup(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
-            using var provider = CreateProvider(repository.Object, services => services
+            using var provider = CreateProvider(repository.Object, static services => services
                 .AddScoped<CreateTimetableViewModel>());
             var shell = provider.GetRequiredService<ShellViewModel>();
             await shell.NavigationStack.PushAsync<TimetableListViewModel>();
@@ -441,7 +441,7 @@ public sealed class TimetableListViewModelTests
             await shell.NavigationStack.PushAsync<CreateTimetableViewModel>();
             var create = Assert.IsType<CreateTimetableViewModel>(shell.NavigationStack.CurrentPage);
 
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([
                     new(Guid.NewGuid(), "甲课表", SampleMonday, 18),
                     new(Guid.NewGuid(), "乙课表", SampleMonday, 18)
@@ -449,7 +449,7 @@ public sealed class TimetableListViewModelTests
             create.Name = "乙课表";
             create.FirstDay = new DateTimeOffset(2026, 8, 31, 0, 0, 0, TimeSpan.Zero);
             await create.SubmitCommand.ExecuteAsync(null);
-            await Dispatcher.UIThread.InvokeAsync(() => { });
+            await Dispatcher.UIThread.InvokeAsync(static () => { });
 
             Assert.Same(list, shell.NavigationStack.CurrentPage);
             Assert.Equal(2, list.Items.Count);
@@ -497,11 +497,11 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task Delete_删除当前课表_清空当前课表ID()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             var summary = new TimetableSummary(Guid.NewGuid(), "甲课表", SampleMonday, 18);
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([summary]);
             using var provider = CreateProvider(repository.Object);
             var uiOptions = provider.GetRequiredService<UIOptions>();
@@ -525,12 +525,12 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task Delete_删除非当前课表_保留当前课表ID()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var current = new TimetableSummary(Guid.NewGuid(), "甲课表", SampleMonday, 18);
             var other = new TimetableSummary(Guid.NewGuid(), "乙课表", SampleMonday, 18);
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([current, other]);
             using var provider = CreateProvider(repository.Object);
             var uiOptions = provider.GetRequiredService<UIOptions>();
@@ -554,12 +554,12 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task Delete_仓储删除失败_弹出提示且不移除列表行()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
-            _ = repository.Setup(x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Result.Failure(ErrorCode.TimetableNotFound, FailureMessage));
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -584,12 +584,12 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task Delete_仓储抛异常_弹出提示且不移除列表行()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
-            _ = repository.Setup(x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new InvalidOperationException(ExceptionMessage));
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -614,10 +614,10 @@ public sealed class TimetableListViewModelTests
     [Fact]
     public async Task Delete_删掉最后一张课表_显示空态()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new(Guid.NewGuid(), "甲课表", SampleMonday, 18)]);
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();

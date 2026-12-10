@@ -27,7 +27,7 @@ public static class IServiceCollectionExtensions
             return services
                 .AddSingleton(TimeProvider.System)
                 .AddSingleton<FileLoggerOptions>()
-                .AddDbContext<AppDbContext>(options => options.UseSqlite(AppDbContext.ConnectionString))
+                .AddDbContext<AppDbContext>(static options => options.UseSqlite(AppDbContext.ConnectionString))
                 .AddSingleton<IDatabaseInitializer, DatabaseInitializer>()
                 .AddScoped<ITimetableRepository, TimetableRepository>();
         }

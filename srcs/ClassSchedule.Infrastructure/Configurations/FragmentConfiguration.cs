@@ -21,10 +21,10 @@ internal static class FragmentConfiguration
     /// <param name="builder">课程片段的关联构建器</param>
     internal static void Configure(OwnedNavigationBuilder<Course, Fragment> builder)
     {
-        _ = builder.Property(f => f.Id).ValueGeneratedNever();
-        _ = builder.Property(f => f.Period).HasConversion<OrdinalRangeConverter>();
+        _ = builder.Property(static f => f.Id).ValueGeneratedNever();
+        _ = builder.Property(static f => f.Period).HasConversion<OrdinalRangeConverter>();
         _ = builder
-            .Property(f => f.Weeks)
+            .Property(static f => f.Weeks)
             .HasConversion<OrdinalRangesConverter, OrdinalRangesComparer>();
     }
 
@@ -32,24 +32,24 @@ internal static class FragmentConfiguration
     /// <see cref="OrdinalRange"/> 与 JSON 字符串之间的转换器
     /// </summary>
     private sealed class OrdinalRangeConverter() : ValueConverter<OrdinalRange, string>(
-        range => JsonSerializer.Serialize(range, FileSystem.JsonSerializerOptions),
-        json => JsonSerializer.Deserialize<OrdinalRange>(json, FileSystem.JsonSerializerOptions)
+        static range => JsonSerializer.Serialize(range, FileSystem.JsonSerializerOptions),
+        static json => JsonSerializer.Deserialize<OrdinalRange>(json, FileSystem.JsonSerializerOptions)
     );
 
     /// <summary>
     /// <see cref="OrdinalRange"/> 列表与 JSON 字符串之间的转换器
     /// </summary>
     private sealed class OrdinalRangesConverter() : ValueConverter<IReadOnlyList<OrdinalRange>, string>(
-        ranges => JsonSerializer.Serialize(ranges, FileSystem.JsonSerializerOptions),
-        json => JsonSerializer.Deserialize<List<OrdinalRange>>(json, FileSystem.JsonSerializerOptions)!
+        static ranges => JsonSerializer.Serialize(ranges, FileSystem.JsonSerializerOptions),
+        static json => JsonSerializer.Deserialize<List<OrdinalRange>>(json, FileSystem.JsonSerializerOptions)!
     );
 
     /// <summary>
     /// <see cref="OrdinalRange"/> 列表的比较器
     /// </summary>
     private sealed class OrdinalRangesComparer() : ValueComparer<IReadOnlyList<OrdinalRange>>(
-        (left, right) => left!.SequenceEqual(right!),
-        ranges => ranges.Aggregate(0, static (hash, range) => HashCode.Combine(hash, range.GetHashCode())),
-        ranges => ranges.ToList()
+        static (left, right) => left!.SequenceEqual(right!),
+        static ranges => ranges.Aggregate(0, static (hash, range) => HashCode.Combine(hash, range.GetHashCode())),
+        static ranges => ranges.ToList()
     );
 }

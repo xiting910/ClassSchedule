@@ -114,7 +114,7 @@ public sealed partial class Timetable : IEquatable<Timetable>
     /// </summary>
     public void EnsurePeriodDefinitionsSorted()
     {
-        _periodDefinitions.Sort((a, b) => a.Ordinal.CompareTo(b.Ordinal));
+        _periodDefinitions.Sort(static (a, b) => a.Ordinal.CompareTo(b.Ordinal));
     }
 
     /// <summary>

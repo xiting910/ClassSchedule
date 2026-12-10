@@ -49,15 +49,15 @@ public sealed class CreateTimetableViewModelTests
     private static Mock<ITimetableRepository> CreateRepository()
     {
         var repository = new Mock<ITimetableRepository>();
-        _ = repository.Setup(x => x.ListAsync(It.IsAny<CancellationToken>()))
+        _ = repository.Setup(static x => x.ListAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
-        _ = repository.Setup(x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        _ = repository.Setup(static x => x.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Failure(ErrorCode.TimetableNotFound, "课表不存在"));
-        _ = repository.Setup(x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        _ = repository.Setup(static x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Success());
-        _ = repository.Setup(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()))
+        _ = repository.Setup(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
-        _ = repository.Setup(x => x.SaveAsync(It.IsAny<CancellationToken>()))
+        _ = repository.Setup(static x => x.SaveAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
         return repository;
     }
@@ -79,7 +79,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task LoadAsync_初次载入_填入十二节模板()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider(CreateRepository().Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -107,7 +107,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task LoadAsync_重复调用_按模板重填而不累积()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider(CreateRepository().Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -132,7 +132,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task RemovePeriod_移除中间一节_行号重排()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider(CreateRepository().Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -144,7 +144,7 @@ public sealed class CreateTimetableViewModelTests
 
             Assert.Equal(11, viewModel.Periods.Count);
             Assert.DoesNotContain(removed, viewModel.Periods);
-            Assert.Equal(Enumerable.Range(1, 11), viewModel.Periods.Select(row => row.Ordinal));
+            Assert.Equal(Enumerable.Range(1, 11), viewModel.Periods.Select(static row => row.Ordinal));
             Assert.Equal(new(10, 0), viewModel.Periods[1].StartTime);
 
             return 0;
@@ -157,7 +157,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task RemovePeriod_只剩一节_弹出提示且不移除()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider(CreateRepository().Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -184,7 +184,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task AddPeriod_追加一节_按末节时间预填()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider(CreateRepository().Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -210,7 +210,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task AddPeriod_末节结束加课间跨午夜_两个时间都留空()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider(CreateRepository().Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -234,7 +234,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task AddPeriod_末节结束加课长跨午夜_只留空结束时间()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider(CreateRepository().Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -258,7 +258,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task AddPeriod_末节结束时间未填_两个时间都留空()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider(CreateRepository().Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -282,7 +282,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task AddPeriod_达到节次上限_弹出提示且不追加()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider(CreateRepository().Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -312,7 +312,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task SubmitAsync_名称为空白_弹出提示且不创建()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             using var provider = CreateProvider(repository.Object);
@@ -325,7 +325,7 @@ public sealed class CreateTimetableViewModelTests
             await viewModel.SubmitCommand.ExecuteAsync(null);
 
             Assert.Equal("课表名称不能为空白", Assert.Single(shell.Toast.Items).Message);
-            repository.Verify(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
 
             shell.Toast.Items.Clear();
             return 0;
@@ -338,7 +338,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task SubmitAsync_未选择日期_弹出提示且不创建()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             using var provider = CreateProvider(repository.Object);
@@ -351,7 +351,7 @@ public sealed class CreateTimetableViewModelTests
             await viewModel.SubmitCommand.ExecuteAsync(null);
 
             Assert.Equal("请选择第一周的日期", Assert.Single(shell.Toast.Items).Message);
-            repository.Verify(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
 
             shell.Toast.Items.Clear();
             return 0;
@@ -364,7 +364,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task SubmitAsync_总周数超出范围_弹出提示且不创建()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             using var provider = CreateProvider(repository.Object);
@@ -387,7 +387,7 @@ public sealed class CreateTimetableViewModelTests
                 shell.Toast.Items.Clear();
             }
 
-            repository.Verify(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
             return 0;
         }, TestContext.Current.CancellationToken);
     }
@@ -398,7 +398,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task SubmitAsync_某节时间未填完整_弹出提示且不创建()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             using var provider = CreateProvider(repository.Object);
@@ -411,7 +411,7 @@ public sealed class CreateTimetableViewModelTests
             await viewModel.SubmitCommand.ExecuteAsync(null);
 
             Assert.Equal("第 3 节的时间未填完整", Assert.Single(shell.Toast.Items).Message);
-            repository.Verify(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
 
             shell.Toast.Items.Clear();
             return 0;
@@ -424,7 +424,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task SubmitAsync_结束时间不晚于开始时间_弹出提示且不创建()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             using var provider = CreateProvider(repository.Object);
@@ -437,7 +437,7 @@ public sealed class CreateTimetableViewModelTests
             await viewModel.SubmitCommand.ExecuteAsync(null);
 
             Assert.Equal("第 1 节的结束时间必须晚于开始时间", Assert.Single(shell.Toast.Items).Message);
-            repository.Verify(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
 
             shell.Toast.Items.Clear();
             return 0;
@@ -450,7 +450,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task SubmitAsync_相邻节次重叠_弹出提示且不创建()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             using var provider = CreateProvider(repository.Object);
@@ -463,7 +463,7 @@ public sealed class CreateTimetableViewModelTests
             await viewModel.SubmitCommand.ExecuteAsync(null);
 
             Assert.Equal("第 2 节与其他节次的时间重叠", Assert.Single(shell.Toast.Items).Message);
-            repository.Verify(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
 
             shell.Toast.Items.Clear();
             return 0;
@@ -541,7 +541,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task SubmitAsync_已有当前课表_不覆盖当前课表()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var existingId = Guid.NewGuid();
             var repository = CreateRepository();
@@ -568,10 +568,10 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task SubmitAsync_仓储抛异常_弹出提示且停留在本页()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
-            _ = repository.Setup(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()))
+            _ = repository.Setup(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()))
                 .Returns(Task.FromException(new InvalidOperationException(ExceptionMessage)));
             using var provider = CreateProvider(repository.Object);
             var shell = provider.GetRequiredService<ShellViewModel>();
@@ -596,7 +596,7 @@ public sealed class CreateTimetableViewModelTests
     [Fact]
     public async Task CancelCommand_执行_关闭本页()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var repository = CreateRepository();
             using var provider = CreateProvider(repository.Object);
@@ -608,7 +608,7 @@ public sealed class CreateTimetableViewModelTests
 
             Assert.False(shell.NavigationStack.HasPage);
             Assert.Null(shell.NavigationStack.CurrentPage);
-            repository.Verify(x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
+            repository.Verify(static x => x.AddAsync(It.IsAny<Timetable>(), It.IsAny<CancellationToken>()), Times.Never);
 
             return 0;
         }, TestContext.Current.CancellationToken);

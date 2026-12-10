@@ -26,7 +26,7 @@ public sealed class UIOptionsTests
     private static UIOptions Create(params IEnumerable<(string Key, string? Value)> values)
     {
         var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(values.ToDictionary(kv => $"{nameof(UIOptions)}:{kv.Key}", kv => kv.Value))
+            .AddInMemoryCollection(values.ToDictionary(static kv => $"{nameof(UIOptions)}:{kv.Key}", static kv => kv.Value))
             .Build();
         return new(NullLogger<UIOptions>.Instance, config);
     }

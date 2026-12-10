@@ -28,9 +28,9 @@ public sealed class ConfirmViewModelTests
     [Fact]
     public async Task Ctor_传入文案_属性透传()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(() =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static () =>
         {
-            var viewModel = new ConfirmViewModel(Title, Message, ConfirmText, () => { }, () => { });
+            var viewModel = new ConfirmViewModel(Title, Message, ConfirmText, static () => { }, static () => { });
 
             Assert.Equal(Title, viewModel.Title);
             Assert.Equal(Message, viewModel.Message);

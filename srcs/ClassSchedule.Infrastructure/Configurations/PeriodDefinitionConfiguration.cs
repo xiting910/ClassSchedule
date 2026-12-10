@@ -15,7 +15,7 @@ internal static class PeriodDefinitionConfiguration
     internal static void Configure(OwnedNavigationBuilder<Timetable, PeriodDefinition> builder)
     {
         _ = builder.HasKey($"{nameof(Timetable)}{nameof(Timetable.Id)}", nameof(PeriodDefinition.Ordinal));
-        _ = builder.Property(p => p.Ordinal).ValueGeneratedNever();
-        _ = builder.Ignore(p => p.Duration);
+        _ = builder.Property(static p => p.Ordinal).ValueGeneratedNever();
+        _ = builder.Ignore(static p => p.Duration);
     }
 }

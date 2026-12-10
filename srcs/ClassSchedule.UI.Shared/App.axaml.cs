@@ -38,7 +38,7 @@ public sealed partial class App : Application
 
         var serviceCollection = new ServiceCollection()
             .AddSingleton<IConfiguration>(config)
-            .AddLogging(builder => builder.AddFileLogger())
+            .AddLogging(static builder => builder.AddFileLogger())
             .AddInfrastructure()
             .AddUIShared()
             .AddSingleton<IShellInitializer, T>();

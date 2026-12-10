@@ -123,7 +123,7 @@ public sealed class FileSystemTests
         Assert.Equal(2, archive.Entries.Count);
         Assert.Equal(
             ["a.log", "b.log"],
-            archive.Entries.Select(entry => entry.Name).Order(StringComparer.Ordinal)
+            archive.Entries.Select(static entry => entry.Name).Order(StringComparer.Ordinal)
         );
 
         var content = new Dictionary<string, string>();

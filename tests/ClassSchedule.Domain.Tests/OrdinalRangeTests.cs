@@ -161,7 +161,7 @@ public sealed class OrdinalRangeTests
     [Fact]
     public void TryNormalize_NullRanges_ShouldThrowArgumentNullException()
     {
-        var ex = Assert.Throws<ArgumentNullException>(() => OrdinalRange.TryNormalize(null!, out _, out _));
+        var ex = Assert.Throws<ArgumentNullException>(static () => OrdinalRange.TryNormalize(null!, out _, out _));
         Assert.Equal("ranges", ex.ParamName);
     }
 

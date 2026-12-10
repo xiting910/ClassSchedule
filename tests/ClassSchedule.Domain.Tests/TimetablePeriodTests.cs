@@ -331,7 +331,7 @@ public sealed class TimetablePeriodTests
         Assert.Equal(new(10, 0), timetable.PeriodDefinitions[2].StartTime);
         Assert.Equal(new(10, 45), timetable.PeriodDefinitions[2].EndTime);
         Assert.Equal(3, timetable.PeriodDefinitions[2].Ordinal);
-        Assert.All(timetable.PeriodDefinitions, p => Assert.Equal(TimeSpan.FromMinutes(45), p.Duration));
+        Assert.All(timetable.PeriodDefinitions, static p => Assert.Equal(TimeSpan.FromMinutes(45), p.Duration));
     }
 
     /// <summary>
@@ -361,7 +361,7 @@ public sealed class TimetablePeriodTests
         Assert.Equal(new(10, 0), timetable.PeriodDefinitions[2].StartTime);
         Assert.Equal(new(11, 0), timetable.PeriodDefinitions[2].EndTime);
         Assert.Equal(3, timetable.PeriodDefinitions[2].Ordinal);
-        Assert.All(timetable.PeriodDefinitions, p => Assert.Equal(TimeSpan.FromMinutes(60), p.Duration));
+        Assert.All(timetable.PeriodDefinitions, static p => Assert.Equal(TimeSpan.FromMinutes(60), p.Duration));
     }
 
     /// <summary>
@@ -385,7 +385,7 @@ public sealed class TimetablePeriodTests
         Assert.Equal(new(8, 45), timetable.PeriodDefinitions[0].EndTime);
         Assert.Equal(new(9, 45), timetable.PeriodDefinitions[1].EndTime);
         Assert.Equal(new(10, 45), timetable.PeriodDefinitions[2].EndTime);
-        Assert.All(timetable.PeriodDefinitions, p => Assert.Equal(TimeSpan.FromMinutes(45), p.Duration));
+        Assert.All(timetable.PeriodDefinitions, static p => Assert.Equal(TimeSpan.FromMinutes(45), p.Duration));
     }
 
     /// <summary>

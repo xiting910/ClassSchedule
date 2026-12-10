@@ -25,7 +25,7 @@ partial class Timetable
         var ordinal = 1;
         var lastEndTime = TimeOnly.MinValue;
         List<PeriodDefinition> newDefinitions = [];
-        foreach (var (startTime, endTime) in periods.OrderBy(p => p.startTime))
+        foreach (var (startTime, endTime) in periods.OrderBy(static p => p.startTime))
         {
             ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(endTime, startTime, nameof(endTime));
             ArgumentOutOfRangeException.ThrowIfLessThan(startTime, lastEndTime, nameof(startTime));

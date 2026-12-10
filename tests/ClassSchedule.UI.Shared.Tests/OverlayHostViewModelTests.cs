@@ -31,7 +31,7 @@ public sealed class OverlayHostViewModelTests
     /// <param name="onConfirm">确认回调</param>
     private static void OpenConfirm(OverlayHostViewModel host, string title = Title, Action? onConfirm = null)
     {
-        host.Open(new ConfirmViewModel(title, Message, ConfirmText, onConfirm ?? (() => { }), host.Close));
+        host.Open(new ConfirmViewModel(title, Message, ConfirmText, onConfirm ?? (static () => { }), host.Close));
     }
 
     /// <summary>
@@ -40,7 +40,7 @@ public sealed class OverlayHostViewModelTests
     [Fact]
     public async Task Open_无浮层_创建浮层并初始化状态()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(() =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static () =>
         {
             var host = new OverlayHostViewModel();
 
@@ -63,7 +63,7 @@ public sealed class OverlayHostViewModelTests
     [Fact]
     public async Task Open_延后一帧_把浮层属性置为补间终点()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             var host = new OverlayHostViewModel();
 
@@ -71,7 +71,7 @@ public sealed class OverlayHostViewModelTests
             var confirm = Assert.IsType<ConfirmViewModel>(host.Current);
 
             // 排到 Post 之后, 等它执行完再断言
-            await Dispatcher.UIThread.InvokeAsync(() => { });
+            await Dispatcher.UIThread.InvokeAsync(static () => { });
 
             Assert.Equal(Constants.MaxRatio, confirm.Opacity);
             Assert.Equal(0, confirm.OffsetY);
@@ -86,7 +86,7 @@ public sealed class OverlayHostViewModelTests
     [Fact]
     public async Task Open_已有浮层_替换旧的浮层()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(() =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static () =>
         {
             var host = new OverlayHostViewModel();
             OpenConfirm(host);
@@ -109,7 +109,7 @@ public sealed class OverlayHostViewModelTests
     [Fact]
     public async Task Open_关闭之后_可以重新打开()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(() =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static () =>
         {
             var host = new OverlayHostViewModel();
             OpenConfirm(host);
@@ -132,7 +132,7 @@ public sealed class OverlayHostViewModelTests
     [Fact]
     public async Task Close_有浮层_清空内容并复位遮罩()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(() =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static () =>
         {
             var host = new OverlayHostViewModel();
             OpenConfirm(host);

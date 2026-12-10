@@ -133,13 +133,13 @@ internal sealed class FileLoggerProvider : ILoggerProvider
             // 获取所有旧的日志文件, 按时间降序排序, 并跳过最新的 N 个文件
             var oldFiles = FileSystem.Logs
                 .EnumerateFiles($"*{FileSystem.LogFileSuffix}", SearchOption.TopDirectoryOnly)
-                .Where(path => !FileSystem.Comparer.Equals(path.Name, LatestLogFileName))
+                .Where(static path => !FileSystem.Comparer.Equals(path.Name, LatestLogFileName))
                 .OrderByDescending(static path => path.Name)
                 .Skip(_options.MaxLogFileCount - 1)
                 .ToList();
 
             // 删除旧的日志文件
-            oldFiles.ForEach(file => file.Delete());
+            oldFiles.ForEach(static file => file.Delete());
         }
         catch { /* 忽略日志轮转过程中的异常 */ }
     }

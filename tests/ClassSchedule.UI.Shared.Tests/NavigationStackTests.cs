@@ -49,9 +49,9 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task PushAsync_载入成功_页面入栈()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped<FakePageViewModel>());
+            using var provider = CreateProvider(static services => services.AddScoped<FakePageViewModel>());
             var navigationStack = provider.GetRequiredService<NavigationStack>();
 
             await navigationStack.PushAsync<FakePageViewModel>();
@@ -70,9 +70,9 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task PushAsync_载入失败_弹出提示且不入栈()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped(_ => new FakePageViewModel
+            using var provider = CreateProvider(static services => services.AddScoped(static _ => new FakePageViewModel
             {
                 LoadResult = Result.Failure(ErrorCode.TimetableNotFound, FailureMessage)
             }));
@@ -188,9 +188,9 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task PushAsync_连续两次_每页各自独立范围()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped<FakePageViewModel>());
+            using var provider = CreateProvider(static services => services.AddScoped<FakePageViewModel>());
             var navigationStack = provider.GetRequiredService<NavigationStack>();
 
             await navigationStack.PushAsync<FakePageViewModel>();
@@ -211,9 +211,9 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task PushAsync_带载入参数_参数传给页面视图模型()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped<FakePageViewModel>());
+            using var provider = CreateProvider(static services => services.AddScoped<FakePageViewModel>());
             var navigationStack = provider.GetRequiredService<NavigationStack>();
             var argument = Guid.NewGuid();
 
@@ -233,9 +233,9 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task PushAsync_带载入参数载入失败_弹出提示且不入栈()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped(_ => new FakePageViewModel
+            using var provider = CreateProvider(static services => services.AddScoped(static _ => new FakePageViewModel
             {
                 LoadResult = Result.Failure(ErrorCode.TimetableNotFound, FailureMessage)
             }));
@@ -259,7 +259,7 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task TryPop_栈为空_返回false()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
             using var provider = CreateProvider();
             var navigationStack = provider.GetRequiredService<NavigationStack>();
@@ -278,9 +278,9 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task TryPop_弹出一层_只释放被弹出页面的范围()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped<FakePageViewModel>());
+            using var provider = CreateProvider(static services => services.AddScoped<FakePageViewModel>());
             var navigationStack = provider.GetRequiredService<NavigationStack>();
 
             await navigationStack.PushAsync<FakePageViewModel>();
@@ -304,9 +304,9 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task TryPop_弹出页面_刷新被露出来的页面()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped<FakePageViewModel>());
+            using var provider = CreateProvider(static services => services.AddScoped<FakePageViewModel>());
             var navigationStack = provider.GetRequiredService<NavigationStack>();
 
             await navigationStack.PushAsync<FakePageViewModel>();
@@ -315,7 +315,7 @@ public sealed class NavigationStackTests
 
             await navigationStack.PushAsync<FakePageViewModel>();
             Assert.True(navigationStack.TryPop());
-            await Dispatcher.UIThread.InvokeAsync(() => { });
+            await Dispatcher.UIThread.InvokeAsync(static () => { });
 
             Assert.Equal(1, first.RefreshCount);
 
@@ -329,9 +329,9 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task TryPop_刷新抛异常_弹出提示且栈状态不变()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped<FakePageViewModel>());
+            using var provider = CreateProvider(static services => services.AddScoped<FakePageViewModel>());
             var navigationStack = provider.GetRequiredService<NavigationStack>();
             var toast = provider.GetRequiredService<ToastViewModel>();
 
@@ -341,7 +341,7 @@ public sealed class NavigationStackTests
 
             await navigationStack.PushAsync<FakePageViewModel>();
             Assert.True(navigationStack.TryPop());
-            await Dispatcher.UIThread.InvokeAsync(() => { });
+            await Dispatcher.UIThread.InvokeAsync(static () => { });
 
             Assert.True(navigationStack.HasPage);
             Assert.Same(first, navigationStack.CurrentPage);
@@ -361,9 +361,9 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task TryPop_弹出最后一页_清空当前页面并返回true()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped<FakePageViewModel>());
+            using var provider = CreateProvider(static services => services.AddScoped<FakePageViewModel>());
             var navigationStack = provider.GetRequiredService<NavigationStack>();
 
             await navigationStack.PushAsync<FakePageViewModel>();
@@ -384,16 +384,16 @@ public sealed class NavigationStackTests
     [Fact]
     public async Task TryPop_弹出最后一页_不刷新任何页面()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(async () =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static async () =>
         {
-            using var provider = CreateProvider(services => services.AddScoped<FakePageViewModel>());
+            using var provider = CreateProvider(static services => services.AddScoped<FakePageViewModel>());
             var navigationStack = provider.GetRequiredService<NavigationStack>();
 
             await navigationStack.PushAsync<FakePageViewModel>();
             var page = Assert.IsType<FakePageViewModel>(navigationStack.CurrentPage);
 
             Assert.True(navigationStack.TryPop());
-            await Dispatcher.UIThread.InvokeAsync(() => { });
+            await Dispatcher.UIThread.InvokeAsync(static () => { });
 
             Assert.Equal(0, page.RefreshCount);
 

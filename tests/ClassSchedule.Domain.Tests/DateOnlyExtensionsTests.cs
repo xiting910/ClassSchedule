@@ -46,7 +46,7 @@ public sealed class DateOnlyExtensionsTests
     [Fact]
     public void GetMonday_WhenDateIsMinValue_DoesNotThrow()
     {
-        var exception = Record.Exception(() => DateOnly.MinValue.GetMonday());
+        var exception = Record.Exception(static () => DateOnly.MinValue.GetMonday());
 
         Assert.Null(exception);
     }

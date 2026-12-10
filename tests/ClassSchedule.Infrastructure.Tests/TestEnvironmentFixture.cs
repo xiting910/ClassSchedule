@@ -41,7 +41,7 @@ public sealed class TestEnvironmentFixture : IDisposable
         var serviceCollection = new ServiceCollection()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
             .AddSingleton(typeof(ILogger<>), typeof(NullLogger<>))
-            .AddDbContext<AppDbContext>(options => options.UseSqlite(AppDbContext.ConnectionString))
+            .AddDbContext<AppDbContext>(static options => options.UseSqlite(AppDbContext.ConnectionString))
             .AddInfrastructure();
 
         _serviceProvider = serviceCollection.BuildServiceProvider(new ServiceProviderOptions

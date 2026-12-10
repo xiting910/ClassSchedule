@@ -14,7 +14,7 @@ internal static class CourseConfiguration
     /// <param name="builder">课程的关联构建器</param>
     internal static void Configure(OwnedNavigationBuilder<Timetable, Course> builder)
     {
-        _ = builder.Property(c => c.Id).ValueGeneratedNever();
-        _ = builder.OwnsMany(c => c.Fragments, FragmentConfiguration.Configure);
+        _ = builder.Property(static c => c.Id).ValueGeneratedNever();
+        _ = builder.OwnsMany(static c => c.Fragments, FragmentConfiguration.Configure);
     }
 }

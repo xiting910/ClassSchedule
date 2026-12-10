@@ -35,7 +35,7 @@ public class MainApplication : AvaloniaAndroidApplication<App>
     /// <returns>自定义后的应用程序构建器</returns>
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
-        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        AppDomain.CurrentDomain.UnhandledException += static (_, e) =>
         {
             var ex = e.ExceptionObject as Exception ?? new UnknownException(e.ExceptionObject.ToString());
             UnhandledExceptionHelper.HandleException(e.IsTerminating, ex);

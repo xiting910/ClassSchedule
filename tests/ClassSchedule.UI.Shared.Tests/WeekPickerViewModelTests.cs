@@ -22,8 +22,8 @@ public sealed class WeekPickerViewModelTests
     )
     {
         weeks ??= [new(1, true, true), new(2, false, false)];
-        switchWeek ??= _ => { };
-        onClosing ??= () => { };
+        switchWeek ??= static _ => { };
+        onClosing ??= static () => { };
 
         return new(weeks, switchWeek, onClosing);
     }
@@ -34,7 +34,7 @@ public sealed class WeekPickerViewModelTests
     [Fact]
     public async Task Ctor_传入周次项_透传到属性()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(() =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static () =>
         {
             var viewModel = CreatePicker([new(7, true, false), new(8, false, true)]);
 
@@ -56,7 +56,7 @@ public sealed class WeekPickerViewModelTests
     [Fact]
     public async Task Ctor_惰性序列_构造时就固化()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(() =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static () =>
         {
             var source = new List<WeekNumberItem> { new(1, false, false) };
             var viewModel = CreatePicker(source.Select(static item => item));
@@ -75,7 +75,7 @@ public sealed class WeekPickerViewModelTests
     [Fact]
     public async Task Ctor_新建_停在补间起点()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(() =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static () =>
         {
             var viewModel = CreatePicker();
 
@@ -92,7 +92,7 @@ public sealed class WeekPickerViewModelTests
     [Fact]
     public async Task OnOpen_打开_推到补间终点()
     {
-        _ = await TestEnvironmentFixture.Session.Dispatch(() =>
+        _ = await TestEnvironmentFixture.Session.Dispatch(static () =>
         {
             var viewModel = CreatePicker();
 
