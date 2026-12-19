@@ -49,8 +49,8 @@ jobs:
       - name: Build solution (Release)
         run: dotnet build --no-restore --configuration Release -p:PublishReadyToRun=false
 
-      # 6. 运行所有单元测试并收集代码覆盖率
-      - name: Run tests with coverage
+      # 6. 运行所有单元测试
+      - name: Run tests
         run: |
           for proj in \
             tests/ClassSchedule.Domain.Tests/ClassSchedule.Domain.Tests.csproj \
@@ -73,7 +73,7 @@ jobs:
           retention-days: 7
 
       # 8. 在 PR 评论中显示测试摘要
-      - name: Upload coverage to PR comment
+      - name: Upload test results to PR comment
         if: github.event_name == 'pull_request' && always()
         uses: dorny/test-reporter@v3
         with:
